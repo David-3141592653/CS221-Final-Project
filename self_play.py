@@ -1,5 +1,5 @@
 import numpy as np
-from nets import *
+from mcts import *
 from environment import *
 from buffer import *
 
