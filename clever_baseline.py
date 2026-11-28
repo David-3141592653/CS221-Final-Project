@@ -8,7 +8,7 @@ That is, it will play a win if one exists, and otherwise a block if one exists
 import numpy as np
 
 from environment import *
-from oracle_evaluation import ...
+from oracle_evaluation import pick_action
 
 def winning_move(env): # returns none if none exists
     pass
@@ -25,4 +25,5 @@ def clever_baseline_action(env):
     if b:
         return b
 
-    return 
+    pi = np.array([1/7,1/7,1/7,1/7,1/7,1/7,1/7])
+    return pick_action(env, pi, 1)
