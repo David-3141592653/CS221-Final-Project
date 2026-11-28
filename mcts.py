@@ -274,7 +274,6 @@ def check_winning_move_miss(env, net_filepath):
 
     mcts = MCTS(net, env, sims=100, debug=True)
 
-
     # choose move
     pi = mcts.search(env)
     print(pi)
