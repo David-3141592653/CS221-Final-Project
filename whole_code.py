@@ -515,11 +515,11 @@ class MCTS:
 
         return visits / visits.sum()
 
-  # ==================================================
+# ==================================================
 # MCTS TESTING
 # ==================================================
 
-# winning move miss issue:
+# winning move miss issue (resolved - off-by-one error in tree value backprop):
 def check_winning_move_miss(env, net_filepath):
     env = Connect4Env()
 
