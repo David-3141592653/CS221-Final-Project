@@ -4,6 +4,8 @@ from buffer import *
 from mcts import *
 from self_play import *
 
+from save_and_load import *
+
 def learn_from_game_batch(net, env, optimizer, buffer, batch_size, policy_to_value_loss_ratio=1, debug=False):
 
     # get training sample
