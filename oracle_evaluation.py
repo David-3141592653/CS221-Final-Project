@@ -8,6 +8,8 @@ from buffer import *
 from self_play import *
 from save_and_load import *
 
+from clever_baseline import *
+
 # returns a set of scores for each legal move
 def oracle_analyze(sequence):
     # run solver to get score on all moves
