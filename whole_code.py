@@ -387,10 +387,10 @@ class MCTS:
 
         for action, child in node.children.items():
           
-            u = self.c_puct * child.P * sqrt_N / (1 + child.N)
-            q = child.Q()
+            exploration = self.c_puct * child.P * sqrt_N / (1 + child.N)
+            exploitation = child.Q()
 
-            score = q + u
+            score = exploration + exploitation
 
             if score > best_score:
                 best_score = score
