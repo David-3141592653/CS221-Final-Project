@@ -8,7 +8,7 @@ from buffer import *
 from self_play import *
 from save_and_load import *
 
-from clever_baseline import *
+from clever_baseline import clever_baseline_action
 
 # returns a set of scores for each legal move
 def oracle_analyze(sequence):
@@ -145,6 +145,31 @@ def evaluate_random_game(env):
 
     return score_differences, optimal_moves
 
+def evaluate_clever_baseline_game(env):
+
+    done = False
+    move_idx = 0
+
+    score_differences = []
+    optimal_moves = []
+
+    # identical to self_play function, essentially
+    while not done:
+        action = clever_baseline_action(env)
+
+        # Evaluate BEFORE applying action - see oracle_analyze documentation
+        difference, is_optimal = oracle_analyze_env_action(env, action)
+
+        score_differences.append(difference)
+        optimal_moves.append(is_optimal)
+
+        # next position
+        _, done = env.step(action)
+
+        move_idx += 1
+
+    return score_differences, optimal_moves
+
 # ==================================================
 # ORACLE SELF-PLAY EVALUATION
 # ==================================================
@@ -196,6 +221,41 @@ def evaluate_random_baseline(env, num_positions=10):
 
         # Play a complete self-play game
         differences, optimal = evaluate_random_game(env)
+
+        all_differences.extend(differences)
+        all_optimal.extend(optimal)
+
+        print(
+            f"Game {i+1}/{num_positions} | "
+            f"Moves: {len(differences)} | "
+            f"Avg difference: {np.mean(differences):.3f} | "
+            f"Optimal: {100*np.mean(optimal):.1f}%"
+        )
+
+    # get averages
+    avg_difference = np.mean(all_differences)
+    optimal_percentage = 100 * np.mean(all_optimal)
+
+    print("\n========== FINAL RESULTS ==========")
+    print(f"Positions tested: {num_positions}")
+    print(f"Total moves: {len(all_differences)}")
+    print(f"Average optimal score difference: {avg_difference:.4f}")
+    print(f"Percentage of optimal moves: {optimal_percentage:.2f}%")
+
+    return avg_difference, optimal_percentage
+
+def evaluate_clever_baseline(env, num_positions=10):
+
+    all_differences = []
+    all_optimal = []
+
+    for i in range(num_positions):
+
+        # Generate random starting position
+        random_position(env)
+
+        # Play a complete self-play game
+        differences, optimal = evaluate_clever_baseline_game(env)
 
         all_differences.extend(differences)
         all_optimal.extend(optimal)
