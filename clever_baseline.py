@@ -8,7 +8,7 @@ That is, it will play a win if one exists, and otherwise a block if one exists
 import numpy as np
 
 from environment import *
-from oracle_evaluation import pick_action
+from self_play import pick_action
 
 def winning_move(env): # returns none if none exists
     pass
