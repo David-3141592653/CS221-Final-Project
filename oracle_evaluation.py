@@ -94,7 +94,7 @@ def evaluate_self_play_game(env, mcts):
 
     # identical to self_play function, essentially
     while not done:
-
+        
         # get policy
         pi, max_depth, avg_depth = mcts.search(env)
 
@@ -166,6 +166,13 @@ def evaluate_clever_baseline_game(env):
 
         score_differences.append(difference)
         optimal_moves.append(is_optimal)
+
+        """
+        Purpose of this is to analyze accuracy on different moves of the game -
+        to test the theory that the model messes up most at the beginning, when it has neither the depth
+        nor strategic insight to predict the best configuration for a late endgame
+        """
+        
 
         # next position
         _, done = env.step(action)
