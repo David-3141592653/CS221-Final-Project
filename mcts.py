@@ -30,6 +30,14 @@ class MCTS:
     # SEARCH
     # --------------------------------------------------
     def search(self, env):
+        """
+        We store max depth of the tree just to look at how deep the tree ends up calculating
+        A high difference between max and avg depth means the mcts was efficient,
+        in that the model was able to focus primarily on one path.
+        """
+        max_depth = 0 # calculated as we go
+        """avg_depth calculated after the tree is built"""
+        
         self.root = Node()
 
         # expand root once
@@ -37,7 +45,9 @@ class MCTS:
         self._expand(self.root, env, policy)
 
         for _ in range(self.sims):
-            self._simulate(env)
+            max_depth = max(max_depth, self._simulate(env))
+
+        avg_depth = _average_depth(self.root)
 
         if self.debug:
             for a, child in self.root.children.items():
@@ -46,7 +56,7 @@ class MCTS:
         if self.eval:
             print("evaluation:", self.root.Q())
 
-        return self._get_policy(self.root)
+        return self._get_policy(self.root), max_depth, avg_depth
 
     # --------------------------------------------------
     # SINGLE SIMULATION
@@ -105,6 +115,8 @@ class MCTS:
                 print("path length thus far:", len(path))
 
             node = next_node
+
+        return len(path) # used for updating max_depth in search efficiency code
 
     # --------------------------------------------------
     # SELECTION (PUCT)
@@ -209,6 +221,15 @@ class MCTS:
 
         return masked, value
 
+    # --------------------------------------------------
+    # AVERAGE DEPTH
+    # --------------------------------------------------
+    def _average_depth(node):
+        if len(node.children) == 0:
+            return 1
+            
+        child_depths = [_average_depth(c) for c in node.children]
+        return 1 + sum(child_depths) / len(child_depths)
     # --------------------------------------------------
     # TERMINAL
     # --------------------------------------------------
