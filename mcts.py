@@ -308,7 +308,7 @@ def check_winning_move_miss(env, net_filepath):
     mcts = MCTS(net, env, sims=100, debug=True)
 
     # choose move
-    pi = mcts.search(env)
+    pi, _ = mcts.search(env)
     print(pi)
     move = int(np.argmax(env.legal_mask(pi)))
 
@@ -335,7 +335,7 @@ def self_play(env, mcts, replay_buffer):
     while not done:
 
         # get policy
-        pi = mcts.search(env)
+        pi, _ = mcts.search(env)
 
         # get temperature
         temp = get_temperature(move_idx)
