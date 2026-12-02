@@ -1,4 +1,6 @@
 import numpy as np
+import time
+
 from mcts import *
 from environment import *
 from buffer import *
@@ -13,10 +15,17 @@ def self_play(env, mcts, replay_buffer):
     while not done:
 
         # get policy
+
+        start_time = time.perf_counter() 
+        
         pi = mcts.search(env)
         temp = get_temperature(move_idx)
         action = pick_action(env, pi, temp)]
-        game_history.append((state.copy(), pi.copy(), env.current_player, env.legal_mask_array()))
+
+        end_time = time.perf_counter()
+        search_time = end_time - start_time # just for complexity calculations
+        
+        game_history.append((state.copy(), pi.copy(), env.current_player, env.legal_mask_array(), search_time))
         state, done = env.step(action)
 
         move_idx += 1
