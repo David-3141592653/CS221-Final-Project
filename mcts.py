@@ -3,6 +3,19 @@ from environment import *
 import numpy as np
 import torch
 
+class Node:
+    def __init__(self, parent=None, prior=0.0, depth=0):
+        self.parent = parent
+        self.children = {}   # action -> Node
+
+        self.N = 0
+        self.W = 0.0         # total value
+        self.P = prior
+        self.depth  = depth
+
+    def Q(self):
+        return self.W / self.N if self.N > 0 else 0.0
+
 class MCTS:
     def __init__(self, net, env, c_puct=1.5, sims=200, debug=False, eval=False):
         self.net = net
@@ -10,9 +23,7 @@ class MCTS:
         #print("c_puct type:", type(c_puct))
 
         self.sims = sims
-
         self.debug = debug
-
         self.eval = eval
 
     # --------------------------------------------------
@@ -128,7 +139,8 @@ class MCTS:
         for a in legal:
             node.children[a] = Node(
                 parent=node,
-                prior=policy[a]
+                prior=policy[a],
+                depth=node.depth+1
             )
             if self.debug:
                 print("EXPANDING:", a, id(node), "->", id(node.children[a]))
