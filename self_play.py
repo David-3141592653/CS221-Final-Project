@@ -18,14 +18,14 @@ def self_play(env, mcts, replay_buffer):
 
         start_time = time.perf_counter() 
         
-        pi = mcts.search(env)
+        pi, max_depth, avg_depth = mcts.search(env)
         temp = get_temperature(move_idx)
         action = pick_action(env, pi, temp)]
 
         end_time = time.perf_counter()
         search_time = end_time - start_time # just for complexity calculations
         
-        game_history.append((state.copy(), pi.copy(), env.current_player, env.legal_mask_array(), search_time))
+        game_history.append((state.copy(), pi.copy(), env.current_player, env.legal_mask_array(), search_time, max_depth, avg_depth))
         state, done = env.step(action)
 
         move_idx += 1
@@ -33,13 +33,13 @@ def self_play(env, mcts, replay_buffer):
     # now, update rewards based on who won
     winner = env.winner()
 
-    for state, pi, player, legal_mask in game_history:
+    for state, pi, player, legal_mask, search_time, max_depth, avg_depth in game_history:
 
         # reward 0 for draw, 1 if you are the winner, -1 if you are the loser -
         # little trick here is just multiply
         reward = winner * player
 
-        replay_buffer.push(state, pi, reward, legal_mask)
+        replay_buffer.push(state, pi, reward, legal_mask, search_time, max_depth, avg_depth)
 
     return winner
 
