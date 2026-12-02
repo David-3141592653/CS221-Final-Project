@@ -89,12 +89,14 @@ def evaluate_self_play_game(env, mcts):
 
     score_differences = []
     optimal_moves = []
+    max_depths = []
+    avg_depths = []
 
     # identical to self_play function, essentially
     while not done:
 
         # get policy
-        pi = mcts.search(env)
+        pi, max_depth, avg_depth = mcts.search(env)
 
         # get temperature
         temp = get_temperature(len(env.move_history)) # include starting pos moves in temp calculation
@@ -107,13 +109,15 @@ def evaluate_self_play_game(env, mcts):
 
         score_differences.append(difference)
         optimal_moves.append(is_optimal)
+        max_depths.append(max_depth)
+        avg_depths.append(avg_depth)
 
         # next position
         _, done = env.step(action)
 
         move_idx += 1
 
-    return score_differences, optimal_moves
+    return score_differences, optimal_moves, sum(max_depths)/len(max_depths), sum(avg_depths)/len(max_depths)
 
 def evaluate_random_game(env):
 
@@ -185,7 +189,7 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
         random_position(env)
 
         # Play a complete self-play game
-        differences, optimal = evaluate_self_play_game(env, mcts)
+        differences, optimal, avg_max_depth, avg_avg_depth = evaluate_self_play_game(env, mcts)
 
         all_differences.extend(differences)
         all_optimal.extend(optimal)
@@ -195,6 +199,9 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
             f"Moves: {len(differences)} | "
             f"Avg difference: {np.mean(differences):.3f} | "
             f"Optimal: {100*np.mean(optimal):.1f}%"
+            ""
+            f"Average depth of longest path in MCTS: {avg_max_depth}"
+            f"Average depth of overall MCTS tree: {avg_avg_depth}"
         )
 
     # get averages
