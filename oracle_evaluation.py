@@ -89,6 +89,7 @@ def evaluate_self_play_game(env, mcts):
 
     score_differences = []
     optimal_moves = []
+    num_legal_actions = [] # used to normalize accuracy based on how many options there are in later analysis (see evaluate_model_oracle)
     max_depths = []
     avg_depths = []
 
@@ -109,6 +110,7 @@ def evaluate_self_play_game(env, mcts):
 
         score_differences.append(difference)
         optimal_moves.append(is_optimal)
+        num_legal_actions.append(len(env.legal_actions()))
         max_depths.append(max_depth)
         avg_depths.append(avg_depth)
 
@@ -117,7 +119,7 @@ def evaluate_self_play_game(env, mcts):
 
         move_idx += 1
 
-    return score_differences, optimal_moves, sum(max_depths)/len(max_depths), sum(avg_depths)/len(max_depths)
+    return score_differences, optimal_moves, num_legal_actions, sum(max_depths)/len(max_depths), sum(avg_depths)/len(max_depths)
 
 def evaluate_random_game(env):
 
@@ -189,6 +191,10 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
 
     all_differences = []
     all_optimal = []
+    
+    list_of_diffs = []
+    list_of_legals = []
+    list_of_optimals = [] # used for per move stats
 
     for i in range(num_positions):
 
@@ -196,11 +202,15 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
         random_position(env)
 
         # Play a complete self-play game
-        differences, optimal, avg_max_depth, avg_avg_depth = evaluate_self_play_game(env, mcts)
+        differences, optimals, num_legal_actions, avg_max_depth, avg_avg_depth = evaluate_self_play_game(env, mcts)
 
         all_differences.extend(differences)
-        all_optimal.extend(optimal)
+        all_optimal.extend(optimals)
 
+        list_of_diffs.append(differences)
+        list_of_optimals.append(optimals)
+        list_of_legals.append(num_legal_actions)
+        
         print(
             f"Game {i+1}/{num_positions} | "
             f"Moves: {len(differences)} | "
@@ -215,11 +225,33 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
     avg_difference = np.mean(all_differences)
     optimal_percentage = 100 * np.mean(all_optimal)
 
+    # --------------------------------------------------
+    # PER MOVE STATS
+    # --------------------------------------------------
+    max_moves = max(len(game) for game in list_of_diffs)
+
+    avg_diff_by_move = [
+        np.mean([game[i] for game in list_of_diffs if len(game) > i])
+        for i in range(max_moves)
+    ]
+
+    avg_optimal_by_move = [
+        np.mean([
+            (optimal[i] - 1/legal[i]) / (1 - 1/legal[i]) # linear normalization such that Expected val of random = 0; perfect = 1
+            for optimal, legal in zip(list_of_optimals, list_of_legals)
+            if len(optimal) > i
+        ])
+        for i in range(max_moves)
+    ]
+
     print("\n========== FINAL RESULTS ==========")
     print(f"Positions tested: {num_positions}")
     print(f"Total moves: {len(all_differences)}")
     print(f"Average optimal score difference: {avg_difference:.4f}")
     print(f"Percentage of optimal moves: {optimal_percentage:.2f}%")
+    print()
+    print(f"average differences by move:\n{avg_diff_by_move}")
+    print(f"average accuracy by move (normalized over num legal moves):\n{avg_optimal_by_move}")
 
     return avg_difference, optimal_percentage
 
