@@ -13,7 +13,7 @@ from save_and_load import *
 def learn_from_game_batch(net, env, optimizer, buffer, batch_size, policy_to_value_loss_ratio=1, debug=False):
 
     # get training sample
-    states, pis, rewards, legal_masks = buffer.sample(batch_size)
+    states, pis, rewards, legal_masks, _ = buffer.sample(batch_size)
 
     if 1 == 0: #debug:
         print("Batch stats:")
