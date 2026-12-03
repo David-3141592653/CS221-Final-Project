@@ -237,7 +237,7 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
 
     avg_optimal_by_move = [
         np.mean([
-            (optimal[i] - 1/legal[i]) / (1 - 1/legal[i]) # linear normalization such that Expected val of random = 0; perfect = 1
+            1 if legal[i] == 1 else (optimal[i] - 1/legal[i]) / (1 - 1/legal[i]) # linear normalization such that Expected val of random = 0; perfect = 1
             for optimal, legal in zip(list_of_optimals, list_of_legals)
             if len(optimal) > i
         ])
