@@ -116,7 +116,7 @@ def evaluate_self_play_game(env, mcts):
 
         move_idx += 1
 
-    return score_differences, optimal_moves, num_legal_actions, sum(max_depths)/len(max_depths), sum(avg_depths)/len(max_depths), sum(move_times)/len(move_times)
+    return score_differences, optimal_moves, num_legal_actions, sum(max_depths)/len(max_depths), sum(avg_depths)/len(max_depths), move_times
 
 def evaluate_random_game(env):
 
