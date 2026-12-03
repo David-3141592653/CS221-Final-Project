@@ -30,7 +30,7 @@ def play_vs_ai(net, mcts, env, human_first=True, eval=False):
 
         else:
             # AI TURN (MCTS)
-            pi, _ = mcts.search(env)
+            pi, _, _ = mcts.search(env)
 
             move = int(np.argmax(env.legal_mask(pi)))
             print(f"AlphaConnect plays: {move}")
