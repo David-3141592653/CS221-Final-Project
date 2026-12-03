@@ -215,7 +215,7 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
             f"Game {i+1}/{num_positions} | "
             f"Moves: {len(differences)} | "
             f"Avg difference: {np.mean(differences):.3f} | "
-            f"Optimal: {100*np.mean(optimal):.1f}%"
+            f"Optimal: {100*np.mean(optimals):.1f}%"
             ""
             f"Average depth of longest path in MCTS: {avg_max_depth}"
             f"Average depth of overall MCTS tree: {avg_avg_depth}"
