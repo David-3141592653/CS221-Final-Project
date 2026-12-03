@@ -20,7 +20,7 @@ def self_play(env, mcts, replay_buffer):
         
         pi, max_depth, avg_depth = mcts.search(env)
         temp = get_temperature(move_idx)
-        action = pick_action(env, pi, temp)]
+        action = pick_action(env, pi, temp)
 
         end_time = time.perf_counter()
         search_time = end_time - start_time # just for complexity calculations
