@@ -1,14 +1,6 @@
-import torch
-import numpy as np
-
-from nets import *
-from environment import *
-from mcts import *
-from buffer import *
-from self_play import *
-from save_and_load import *
-
-from clever_baseline import clever_baseline_action
+# ==================================================
+# TEST THE MODEL AGAINST THE ORACLE
+# ==================================================
 
 # returns a set of scores for each legal move
 def oracle_analyze(sequence):
@@ -92,12 +84,16 @@ def evaluate_self_play_game(env, mcts):
     num_legal_actions = [] # used to normalize accuracy based on how many options there are in later analysis (see evaluate_model_oracle)
     max_depths = []
     avg_depths = []
+    move_times = []
 
     # identical to self_play function, essentially
     while not done:
         
         # get policy
+        start_time = time.perf_counter() 
         pi, max_depth, avg_depth = mcts.search(env)
+        end_time = time.perf_counter() 
+        move_time = end_time - start_time
 
         # get temperature
         temp = get_temperature(len(env.move_history)) # include starting pos moves in temp calculation
@@ -113,13 +109,14 @@ def evaluate_self_play_game(env, mcts):
         num_legal_actions.append(len(env.legal_actions()))
         max_depths.append(max_depth)
         avg_depths.append(avg_depth)
+        move_times.append(move_time)
 
         # next position
         _, done = env.step(action)
 
         move_idx += 1
 
-    return score_differences, optimal_moves, num_legal_actions, sum(max_depths)/len(max_depths), sum(avg_depths)/len(max_depths)
+    return score_differences, optimal_moves, num_legal_actions, sum(max_depths)/len(max_depths), sum(avg_depths)/len(max_depths), sum(move_times)/len(move_times)
 
 def evaluate_random_game(env):
 
@@ -191,6 +188,7 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
 
     all_differences = []
     all_optimal = []
+    all_move_times = []
     
     list_of_diffs = []
     list_of_legals = []
@@ -202,10 +200,11 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
         random_position(env)
 
         # Play a complete self-play game
-        differences, optimals, num_legal_actions, avg_max_depth, avg_avg_depth = evaluate_self_play_game(env, mcts)
+        differences, optimals, num_legal_actions, avg_max_depth, avg_avg_depth, avg_move_times = evaluate_self_play_game(env, mcts)
 
         all_differences.extend(differences)
         all_optimal.extend(optimals)
+        all_move_times.extend(avg_move_times)
 
         list_of_diffs.append(differences)
         list_of_optimals.append(optimals)
@@ -215,10 +214,11 @@ def evaluate_model_oracle(env, mcts, num_positions=10):
             f"Game {i+1}/{num_positions} | "
             f"Moves: {len(differences)} | "
             f"Avg difference: {np.mean(differences):.3f} | "
-            f"Optimal: {100*np.mean(optimals):.1f}%"
+            f"Optimal: {100*np.mean(optimals):.1f}% "
+            f"Avg move time: {np.mean(avg_move_times):.3f} "
             ""
-            f"Average depth of longest path in MCTS: {avg_max_depth}"
-            f"Average depth of overall MCTS tree: {avg_avg_depth}"
+            f"Average depth of longest path in MCTS: {avg_max_depth} "
+            f"Average depth of overall MCTS tree: {avg_avg_depth} "
         )
 
     # get averages
