@@ -308,7 +308,7 @@ def check_winning_move_miss(env, net_filepath):
     mcts = MCTS(net, env, sims=100, debug=True)
 
     # choose move
-    pi, _ = mcts.search(env)
+    pi, _, _ = mcts.search(env)
     print(pi)
     move = int(np.argmax(env.legal_mask(pi)))
 
